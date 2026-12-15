@@ -1,0 +1,21 @@
+{
+  "name": "clipsync-server",
+  "version": "1.0.0",
+  "description": "Zero-knowledge end-to-end encrypted clipboard & developer snippets REST API",
+  "type": "module",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "test": "node --test test/clipsync.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  },
+  "license": "MIT"
+}

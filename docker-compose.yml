@@ -1,0 +1,21 @@
+services:
+  clipsync:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clipsync
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      PORT: 8787
+      HOST: 0.0.0.0
+      CLIPSYNC_TOKEN: "${CLIPSYNC_TOKEN:-change-me-to-a-strong-bearer-token}"
+      CLIPSYNC_DATA_FILE: /app/data/clips.json
+      CLIPSYNC_CORS_ORIGIN: "${CLIPSYNC_CORS_ORIGIN:-*}"
+      CLIPSYNC_RATE_LIMIT_MAX: "${CLIPSYNC_RATE_LIMIT_MAX:-120}"
+    volumes:
+      - clipsync_data:/app/data
+
+volumes:
+  clipsync_data:

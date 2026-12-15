@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipSync — Zero-Knowledge Encrypted Clipboard &amp; Snippets</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-glyph" aria-hidden="true">⌘</span>
+          <div>
+            <h1>ClipSync</h1>
+            <p class="brand-sub">Zero-Knowledge AES-256-GCM Vault</p>
+          </div>
+        </div>
+
+        <div class="topbar-meta">
+          <span id="status-pill" class="pill pill-locked">
+            <span class="dot"></span>
+            <span id="status-text">Vault Locked</span>
+          </span>
+          <button id="refresh-btn" class="btn btn-ghost" type="button" hidden>
+            ↻ Sync
+          </button>
+          <button id="lock-btn" class="btn btn-danger-ghost" type="button" hidden>
+            Lock Vault
+          </button>
+        </div>
+      </header>
+
+      <div id="crypto-warning" class="banner banner-error" hidden>
+        Web Crypto API (<code>crypto.subtle</code>) requires HTTPS or <code>localhost</code>. Open ClipSync over HTTPS or <code>http://localhost:8787</code>.
+      </div>
+
+      <section id="unlock-panel" class="card unlock-card">
+        <div class="card-header">
+          <div>
+            <h2>Unlock Local Vault</h2>
+            <p class="muted">
+              Your passphrase derives AES-256-GCM keys locally via PBKDF2-SHA256 (100,000 iterations) and is <strong>never transmitted</strong> to the server.
+            </p>
+          </div>
+          <span class="badge badge-zk">E2EE · Zero-Knowledge</span>
+        </div>
+
+        <form id="unlock-form" class="unlock-form" autocomplete="off">
+          <div class="field-grid">
+            <label class="field">
+              <span>API Server URL</span>
+              <input
+                id="server-url-input"
+                type="url"
+                placeholder="http://localhost:8787"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Device Label</span>
+              <input
+                id="device-input"
+                type="text"
+                maxlength="64"
+                placeholder="Web Dashboard"
+                value="Web Dashboard"
+                required
+              />
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Bearer API Token <small>(CLIPSYNC_TOKEN)</small></span>
+              <input
+                id="token-input"
+                type="password"
+                placeholder="Paste server CLIPSYNC_TOKEN"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Local Vault Passphrase <small>(never sent to server)</small></span>
+              <input
+                id="passphrase-input"
+                type="password"
+                placeholder="Shared E2EE vault passphrase"
+                required
+              />
+            </label>
+          </div>
+
+          <div class="unlock-actions">
+            <span class="hint">Stored in memory &amp; <code>sessionStorage</code> only — cleared on tab close or Lock.</span>
+            <button id="unlock-submit" class="btn btn-primary" type="submit">
+              Unlock &amp; Decrypt Vault
+            </button>
+          </div>
+          <p id="unlock-error" class="inline-error" hidden></p>
+        </form>
+      </section>
+
+      <main id="workspace" class="workspace" hidden>
+        <section class="card composer-card">
+          <div class="card-header compact">
+            <h2>New Encrypted Clip / Snippet</h2>
+            <span class="hint">Encrypts locally before upload · <kbd>⌘/Ctrl + Enter</kbd></span>
+          </div>
+
+          <form id="composer-form" class="composer-form">
+            <textarea
+              id="clip-input"
+              rows="5"
+              spellcheck="false"
+              placeholder="Paste clipboard text, shell command, SQL query, Swift/TS snippet..."
+              required
+            ></textarea>
+
+            <div class="composer-bar">
+              <div class="composer-controls">
+                <label class="inline-select">
+                  <span>Lang</span>
+                  <select id="language-select">
+                    <option value="text">text</option>
+                    <option value="swift">swift</option>
+                    <option value="ts">ts</option>
+                    <option value="python">python</option>
+                    <option value="bash">bash</option>
+                    <option value="sql">sql</option>
+                    <option value="json">json</option>
+                  </select>
+                </label>
+
+                <label class="checkbox-label">
+                  <input id="pin-checkbox" type="checkbox" />
+                  <span>Pin clip</span>
+                </label>
+              </div>
+
+              <button id="save-clip-btn" class="btn btn-primary" type="submit">
+                Encrypt &amp; Sync
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">/</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Client-side search across decrypted clips..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-group" id="lang-filters" role="group" aria-label="Language filters">
+            <button type="button" class="chip active" data-lang="all">all</button>
+            <button type="button" class="chip" data-lang="swift">swift</button>
+            <button type="button" class="chip" data-lang="ts">ts</button>
+            <button type="button" class="chip" data-lang="python">python</button>
+            <button type="button" class="chip" data-lang="bash">bash</button>
+            <button type="button" class="chip" data-lang="sql">sql</button>
+            <button type="button" class="chip" data-lang="text">text</button>
+          </div>
+
+          <button id="pinned-filter-btn" type="button" class="chip">
+            ★ Pinned
+          </button>
+        </section>
+
+        <div class="stats-row">
+          <span id="clip-stats" class="muted">0 clips</span>
+          <span id="sync-meta" class="muted"></span>
+        </div>
+
+        <section id="clips-list" class="clips-list" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

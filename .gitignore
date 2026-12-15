@@ -1,0 +1,12 @@
+# Dependencies & build outputs
+node_modules/
+server/node_modules/
+server/dist/
+server/data/
+macos/build/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+.env
+.env.local
