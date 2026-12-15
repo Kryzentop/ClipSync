@@ -1,6 +1,10 @@
 <div align="center">
   <img src="./assets/banner.png" alt="ClipSync banner" width="100%" />
 </div>
+<p align="center">
+  <a href="https://github.com/Kryzentop/ClipSync/actions/workflows/ci.yml"><img src="https://github.com/Kryzentop/ClipSync/actions/workflows/ci.yml/badge.svg" alt="ClipSync CI" /></a>
+</p>
+
 <div align="center">
   <a href="https://github.com/Kryzentop/ClipSync/releases/latest"><img src="https://img.shields.io/badge/Download-v1.0.0%20(macOS%20Apple%20Silicon)-238636?style=for-the-badge&logo=apple&logoColor=white" alt="Download ClipSync v1.0.0" /></a>
 </div>
