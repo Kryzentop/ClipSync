@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./assets/banner.png" alt="ClipSync banner" width="100%" />
+</div>
+
 # ClipSync
 
 **Zero-knowledge, end-to-end encrypted (AES-256-GCM) clipboard & developer snippets ecosystem.**
